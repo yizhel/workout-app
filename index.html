@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0C0D14">
+<title>Training Plan</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0C0D14;
+  --s1:#13141E;
+  --s2:#1C1D2A;
+  --bd:rgba(255,255,255,0.07);
+  --bd2:rgba(255,255,255,0.13);
+  --t1:#F0F0F8;
+  --t2:#8A8FA8;
+  --t3:#4A4E65;
+  --r:14px;
+  --rsm:9px;
+}
+html,body{min-height:100%;background:var(--bg)}
+body{
+  color:var(--t1);
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',sans-serif;
+  -webkit-font-smoothing:antialiased;
+  max-width:680px;
+  margin:0 auto;
+  padding-bottom:120px;
+}
+
+/* Header */
+.hdr{
+  position:sticky;top:0;z-index:50;
+  background:rgba(12,13,20,0.88);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border-bottom:0.5px solid var(--bd);
+  padding:16px 20px 0;
+}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hdr-title{font-size:19px;font-weight:700;letter-spacing:-0.4px}
+.hdr-date{font-size:12px;color:var(--t3)}
+.tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  padding:7px 15px;
+  border-radius:var(--rsm);
+  border:0.5px solid transparent;
+  font-size:13px;font-weight:600;
+  cursor:pointer;white-space:nowrap;
+  background:transparent;color:var(--t3);
+  transition:all 0.15s;flex-shrink:0;
+  letter-spacing:-0.1px;
+}
+.tab:active{transform:scale(0.96)}
+.tab.on{color:var(--t1);border-color:var(--bd2);background:var(--s2)}
+
+/* Content */
+.content{padding:20px 20px 0}
+
+/* Day header */
+.day-hdr{margin-bottom:20px}
+.day-tag{
+  display:inline-block;
+  font-size:10px;font-weight:700;
+  letter-spacing:1.8px;text-transform:uppercase;
+  padding:3px 10px;border-radius:20px;margin-bottom:8px;
+}
+.day-name{font-size:26px;font-weight:800;letter-spacing:-0.6px;margin-bottom:14px;line-height:1.1}
+.prog-bg{height:3px;background:var(--s2);border-radius:2px;overflow:hidden;margin-bottom:5px}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.35s ease}
+.prog-label{font-size:11px;color:var(--t3);letter-spacing:.3px}
+
+/* Timer */
+.timer-wrap{margin-bottom:16px}
+.timer{
+  background:var(--s1);border:0.5px solid var(--bd2);
+  border-radius:var(--r);padding:16px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.timer-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:3px}
+.timer-num{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.timer-skip{
+  font-size:12px;font-weight:600;color:var(--t2);
+  background:transparent;border:0.5px solid var(--bd2);
+  padding:7px 14px;border-radius:var(--rsm);cursor:pointer;
+}
+.timer-skip:active{transform:scale(0.96)}
+
+/* Warmup */
+.wu{
+  background:var(--s1);border:0.5px solid var(--bd);
+  border-radius:var(--r);padding:15px 18px;margin-bottom:14px;
+}
+.sec-lbl{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);margin-bottom:10px}
+.wu-item{font-size:13px;color:var(--t2);padding:5px 0 5px 12px;border-radius:0;margin-bottom:3px;line-height:1.4}
+
+/* Exercise card */
+.ex{
+  background:var(--s1);border:0.5px solid var(--bd);
+  border-left:3px solid transparent;
+  border-radius:var(--r);padding:16px 18px;margin-bottom:10px;
+  transition:opacity 0.2s;
+}
+.ex.done-all{opacity:0.5}
+.ex-row{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.ex-name{font-size:15px;font-weight:700;margin-bottom:3px;transition:all 0.15s;line-height:1.3}
+.ex-name.crossed{text-decoration:line-through;color:var(--t2)}
+.ex-meta{font-size:12px;color:var(--t2)}
+.ex-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;white-space:nowrap;margin-left:10px;flex-shrink:0}
+.sets{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap}
+.sb{
+  width:42px;height:42px;
+  border-radius:var(--rsm);
+  border:0.5px solid var(--bd2);
+  background:transparent;color:var(--t2);
+  font-size:14px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s;
+}
+.sb:active{transform:scale(0.92)}
+.ex-tip{font-size:12px;color:var(--t3);line-height:1.65;padding-top:11px;border-top:0.5px solid var(--bd)}
+
+/* Rest day */
+.rest-card{
+  background:var(--s1);border:0.5px solid var(--bd);
+  border-radius:var(--r);padding:32px 22px;text-align:center;
+}
+.rest-emoji{font-size:52px;margin-bottom:16px}
+.rest-title{font-size:22px;font-weight:800;letter-spacing:-0.4px;margin-bottom:6px}
+.rest-sub{font-size:14px;color:var(--t2);margin-bottom:24px;line-height:1.5}
+.rest-tip{display:flex;gap:12px;text-align:left;padding:11px 0;border-top:0.5px solid var(--bd);font-size:14px;color:var(--t2);line-height:1.5}
+.rest-arr{flex-shrink:0;margin-top:2px;font-size:13px}
+
+/* Completion */
+.done-msg{border-radius:var(--r);padding:22px;text-align:center;margin-top:8px}
+.done-emoji{font-size:40px;margin-bottom:10px}
+.done-title{font-size:18px;font-weight:800;letter-spacing:-0.3px;margin-bottom:5px}
+.done-sub{font-size:13px;line-height:1.5}
+
+/* Reset */
+.reset-btn{
+  display:block;width:100%;background:transparent;
+  border:0.5px solid var(--bd);color:var(--t3);
+  font-size:12px;font-weight:600;padding:12px;
+  border-radius:var(--rsm);cursor:pointer;margin-top:14px;
+  letter-spacing:.3px;transition:all 0.15s;
+}
+.reset-btn:hover{color:var(--t2);border-color:var(--bd2)}
+.reset-btn:active{transform:scale(0.98)}
+
+/* Hotel gym note */
+.note-banner{
+  background:var(--s1);border:0.5px solid var(--bd);
+  border-radius:var(--r);padding:12px 16px;margin-bottom:14px;
+  font-size:12px;color:var(--t2);line-height:1.5;
+  display:flex;gap:10px;align-items:flex-start;
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <div class="hdr-title">Training Plan</div>
+      <div class="hdr-date" id="today-date"></div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</div>
+
+<div class="content" id="content"></div>
+
+<script>
+// Color system
+const CLR={
+  blue:{a:'#4F8EF7',bg:'rgba(79,142,247,0.13)',tx:'#7CB1FF'},
+  amber:{a:'#F59E0B',bg:'rgba(245,158,11,0.13)',tx:'#FBBF24'},
+  purple:{a:'#8B5CF6',bg:'rgba(139,92,246,0.13)',tx:'#A78BFA'},
+  coral:{a:'#EF4444',bg:'rgba(239,68,68,0.13)',tx:'#F87171'},
+  teal:{a:'#10B981',bg:'rgba(16,185,129,0.13)',tx:'#34D399'},
+  gray:{a:'#6B7280',bg:'rgba(107,114,128,0.13)',tx:'#9CA3AF'},
+};
+
+const DAYS=[
+  {id:1,name:"Chest & Shoulders A",tag:"Push",c:"blue",
+   wu:["Band pull-aparts — 2×15","Arm circles — 30s each direction","Shoulder rotations with band — 2×10"],
+   ex:[
+    {name:"Dumbbell floor press",s:4,r:"8–10",rest:75,tip:"Plant feet flat, elbows at 45°, pause 1s at chest. Go heavier than you think."},
+    {name:"Seated shoulder press",s:4,r:"8–10",rest:75,tip:"Press straight up, don't flare elbows too wide. Lower controlled — 2s down."},
+    {name:"Incline press",s:3,r:"10–12",rest:60,tip:"Use pillows or a backpack to create a 30–45° incline. Targets upper chest."},
+    {name:"Lateral raises",s:3,r:"12–15",rest:60,tip:"Lead with elbow, slight bend in arm. Lower in 3s — the lowering phase is where growth happens."},
+    {name:"Band pull-aparts",s:3,r:"15",rest:45,tip:"Squeeze shoulder blades, hold 1s at full stretch. Essential for fencing shoulder health."},
+    {name:"Push-up burnout",s:2,r:"To failure",rest:60,tip:"Lower in 3s, explosive push. Stop when form breaks, not before."}
+  ]},
+  {id:2,name:"Core & Leg Balance",tag:"Balance",c:"amber",
+   wu:["Hip circles — 30s each direction","Leg swings — 10 front/back each leg","Bodyweight squats — 2×10 slow"],
+   ex:[
+    {name:"Bulgarian split squat",s:3,r:"10 each side",rest:75,tip:"WEAK SIDE FIRST — let it set the rep count. Rear foot elevated, torso upright."},
+    {name:"Single-leg Romanian deadlift",s:3,r:"10 each side",rest:75,tip:"WEAK SIDE FIRST. Hinge at hip, back flat, slight knee bend. Use a dumbbell for balance if needed."},
+    {name:"Step-ups",s:3,r:"12 each side",rest:60,tip:"WEAK SIDE FIRST. Drive through heel only — don't push off the back foot."},
+    {name:"Dead bugs",s:3,r:"10 each side",rest:45,tip:"Press lower back into floor throughout. Opposite arm and leg together. Move very slowly."},
+    {name:"Pallof press",s:3,r:"12 each side",rest:45,tip:"Band anchored at shoulder height. Press out and resist rotation — great anti-rotation work for fencing."},
+    {name:"Lying leg raises",s:3,r:"12",rest:45,tip:"Lower legs slowly in 3s. Don't let lower back arch off floor at the bottom."},
+    {name:"Side plank",s:3,r:"30s + 15s weak side",rest:45,tip:"Hips up, body in a straight line. Extra 15s on your non-dominant fencing side every set."},
+    {name:"Plank",s:3,r:"45s",rest:45,tip:"Squeeze glutes, quads, and core simultaneously. Don't hold your breath."}
+  ]},
+  {id:3,name:"Rest Day",tag:"Recovery",c:"gray",isRest:true,
+   tips:["Light walk or easy fencing footwork only","Sleep is when muscle actually grows — prioritize it","Hit protein and calorie targets even on rest days","Foam roll or light stretching if anything feels tight"]},
+  {id:4,name:"Shoulders & Upper Back",tag:"Pull",c:"purple",
+   wu:["Band pull-aparts — 2×15","Shoulder external rotations — 2×12 each side","Cat-cow — 30s"],
+   ex:[
+    {name:"Arnold press",s:4,r:"10",rest:75,tip:"Start palms facing you, rotate out as you press up. Slow and controlled through full range."},
+    {name:"Lateral raises",s:3,r:"12–15",rest:60,tip:"Slight forward lean (10°) gives more delt activation. Lower in 3s. Second time this week — frequency builds shoulders."},
+    {name:"Bent-over dumbbell row",s:4,r:"10",rest:75,tip:"Hinge to ~45°, pull to hip not chest. Squeeze shoulder blade at top and hold 1s."},
+    {name:"Band face pulls",s:3,r:"15",rest:45,tip:"Band at eye level. Pull to forehead, elbows high and wide, rotate hands out at end. Protects fencing shoulder."},
+    {name:"Rear delt flyes",s:3,r:"12",rest:60,tip:"Bent over, light weight, arms wide, lead with elbows. Slow and controlled."},
+    {name:"Front raises",s:2,r:"12",rest:45,tip:"Alternate arms. No swinging — keep your core tight throughout."},
+    {name:"Overhead tricep extension",s:3,r:"12",rest:60,tip:"Keep elbows pointed forward, lower slowly behind head. Both hands on one dumbbell."}
+  ]},
+  {id:5,name:"Chest & Core B",tag:"Push + Core",c:"coral",
+   wu:["Arm swings — 30s forward and back","Band pull-aparts — 2×15","Push-up hold at bottom — 2×15s"],
+   ex:[
+    {name:"Dumbbell floor press",s:4,r:"10–12",rest:75,tip:"Higher rep than Day 1 — go slightly lighter. Focus on the chest squeeze at the top."},
+    {name:"Dumbbell flyes",s:3,r:"12",rest:60,tip:"Slight bend in elbows throughout. Feel the stretch at bottom, squeeze hard at top."},
+    {name:"Close-grip floor press",s:3,r:"10",rest:60,tip:"Hands close together, elbows tucked to sides. Tricep-focused press."},
+    {name:"Push-up burnout",s:3,r:"To failure",rest:45,tip:"Feet elevated on a chair for upper chest emphasis. Lower in 3s."},
+    {name:"Weighted Russian twists",s:3,r:"15 each side",rest:45,tip:"Hold a dumbbell, feet off the floor, rotate fully each side. Oblique focus."},
+    {name:"Slow mountain climbers",s:3,r:"12 each leg",rest:45,tip:"3s per rep, keep hips level, don't let lower back arch. It's a core exercise, not cardio."},
+    {name:"Dead bugs",s:3,r:"10 each side",rest:45,tip:"Lower back pressed down. Opposite arm and leg extend together. Exhale as you extend."},
+    {name:"Side plank",s:2,r:"30s each side",rest:45,tip:"Extra 15s on your weak side every set — keeps addressing the fencing imbalance."}
+  ]},
+  {id:6,name:"Arms & Light Shoulders",tag:"Optional",c:"teal",
+   wu:["Arm circles — 30s each direction","Band pull-aparts — 2×15","Light wrist rotations — 30s"],
+   ex:[
+    {name:"Dumbbell bicep curls",s:3,r:"12",rest:60,tip:"Supinate (rotate palm up) at the top and squeeze. Lower in 3s. Don't swing."},
+    {name:"Hammer curls",s:3,r:"12",rest:60,tip:"Neutral grip (thumbs up). Targets the brachialis for arm thickness."},
+    {name:"Overhead tricep extension",s:3,r:"12",rest:60,tip:"Both hands on one dumbbell. Keep elbows pointed forward. Full range of motion."},
+    {name:"Tricep kickbacks",s:3,r:"12",rest:60,tip:"Upper arm parallel to floor. Fully extend and squeeze hard at the top."},
+    {name:"Lateral raises",s:2,r:"15",rest:45,tip:"Third time hitting delts this week. Light weight, feel the burn — frequency is what builds shoulders."},
+    {name:"Band pull-aparts",s:2,r:"20",rest:45,tip:"Horizontal pull, squeeze shoulder blades. Good finisher for rear delt and rotator cuff health."}
+  ]},
+  {id:7,name:"Full Rest",tag:"Rest",c:"gray",isRest:true,
+   tips:["Prioritize sleep — aim for 8–9 hours","Keep eating your protein and calories","A light walk is fine, nothing more","Prep food for the week ahead if you can"]}
+];
+
+// Nationals hotel gym days (8 days, lighter sessions)
+const HOTEL_DAYS=[
+  {id:'h1',name:"Chest & Shoulders",tag:"Hotel · Day 1",c:"blue",isHotel:true,
+   wu:["Arm circles — 30s","Band pull-aparts — 2×15","Push-up hold at bottom — 2×15s"],
+   ex:[
+    {name:"Dumbbell shoulder press",s:3,r:"10",rest:75,tip:"Full hotel gym session. Push close to failure here."},
+    {name:"Lateral raises",s:3,r:"12",rest:60,tip:"Lead with elbow, slow lower (3s)."},
+    {name:"Floor press or bench press",s:3,r:"10",rest:75,tip:"Use whatever the gym has."},
+    {name:"Face pulls or band pull-aparts",s:3,r:"15",rest:45,tip:"Protect that shoulder for your refereeing posture."},
+    {name:"Push-up burnout",s:2,r:"To failure",rest:60,tip:"Lower in 3s, explosive push."}
+  ]},
+  {id:'h2',name:"Chest & Core",tag:"Hotel · Day 2",c:"coral",isHotel:true,
+   wu:["Arm swings — 30s","Band pull-aparts — 2×15"],
+   ex:[
+    {name:"Bench or floor press",s:3,r:"10",rest:75,tip:"Use whatever bench is available."},
+    {name:"Dumbbell flyes",s:3,r:"12",rest:60,tip:"Feel the stretch at bottom, squeeze at top."},
+    {name:"Dead bugs",s:3,r:"10 each side",rest:45,tip:"Lower back pressed down throughout."},
+    {name:"Leg raises",s:3,r:"12",rest:45,tip:"Lower slowly in 3s. Control the arch."},
+    {name:"Plank",s:3,r:"45s",rest:45,tip:"Squeeze everything. Don't hold your breath."}
+  ]},
+  {id:'h3',name:"Core & Activation",tag:"Hotel · Day 3",c:"amber",isHotel:true,note:"Light day — on your feet all day refereeing.",
+   wu:["Hip circles — 30s each direction","Leg swings — 10 each"],
+   ex:[
+    {name:"Dead bugs",s:3,r:"10 each side",rest:45,tip:"Perfect anti-rotation warm-up."},
+    {name:"Side plank",s:3,r:"30s each side",rest:45,tip:"Extra 15s on your weak side."},
+    {name:"Pallof press",s:3,r:"12 each side",rest:45,tip:"Anti-rotation core — great for fencing posture."},
+    {name:"Plank",s:3,r:"45s",rest:45,tip:"Controlled, full tension."},
+    {name:"Bird dogs",s:2,r:"10 each side",rest:45,tip:"Opposite arm and leg, hold 2s at top."}
+  ]},
+  {id:'h4',name:"Shoulders & Core",tag:"Hotel · Day 4",c:"purple",isHotel:true,
+   wu:["Arm circles — 30s","Shoulder external rotations — 2×12"],
+   ex:[
+    {name:"Arnold press",s:3,r:"10",rest:75,tip:"Rotate palms out as you press up. Full range."},
+    {name:"Lateral raises",s:3,r:"12",rest:60,tip:"Second time this week — frequency builds shoulders."},
+    {name:"Face pulls or rear delt flyes",s:3,r:"15",rest:45,tip:"Elbows high and wide. Squeeze at end."},
+    {name:"Russian twists",s:3,r:"15 each side",rest:45,tip:"Hold a dumbbell, rotate fully each side."},
+    {name:"Side plank",s:2,r:"30s each side",rest:45,tip:"Extra on weak side."}
+  ]},
+  {id:'h5',name:"Leg Flush",tag:"Hotel · Day 5",c:"teal",isHotel:true,note:"Active recovery — legs have been standing all day.",
+   wu:["10 min easy bike or walk"],
+   ex:[
+    {name:"Light goblet squats",s:2,r:"15",rest:60,tip:"Light weight, full depth. Flush the legs out."},
+    {name:"Calf raises",s:3,r:"20",rest:45,tip:"Standing on a step if available. Slow lower."},
+    {name:"Single-leg calf raises",s:2,r:"15 each",rest:45,tip:"Bodyweight only. Balance and control."},
+    {name:"Hip flexor stretch",s:1,r:"60s each side",rest:30,tip:"Hold low lunge position — frees up the hips."},
+    {name:"Quad stretch",s:1,r:"45s each side",rest:30,tip:"Standing pull. Hold something for balance."}
+  ]},
+  {id:'h6',name:"Chest & Shoulders",tag:"Hotel · Day 6",c:"blue",isHotel:true,
+   wu:["Arm circles — 30s","Band pull-aparts — 2×15"],
+   ex:[
+    {name:"Dumbbell shoulder press",s:3,r:"10",rest:75,tip:"Match or beat what you did on Day 1 of this trip."},
+    {name:"Bench or floor press",s:3,r:"10",rest:75,tip:"Same weight, same reps as Day 1."},
+    {name:"Lateral raises",s:3,r:"12",rest:60,tip:"Third time hitting delts — shoulders respond to frequency."},
+    {name:"Overhead tricep extension",s:3,r:"12",rest:60,tip:"Keep elbows forward. Full range."},
+    {name:"Push-up burnout",s:2,r:"To failure",rest:60,tip:"Last proper push session before travel home."}
+  ]},
+  {id:'h7',name:"Leg Flush",tag:"Hotel · Day 7",c:"teal",isHotel:true,note:"Active recovery before the final day.",
+   wu:["10 min easy bike"],
+   ex:[
+    {name:"Light goblet squats",s:2,r:"15",rest:60,tip:"Flush the legs out, not loading them up."},
+    {name:"Calf raises",s:3,r:"20",rest:45,tip:"Full range, slow lower."},
+    {name:"Hip flexor stretch",s:1,r:"60s each side",rest:30,tip:"Priority after days of standing."},
+    {name:"Thoracic spine rotations",s:2,r:"10 each side",rest:30,tip:"Sit cross-legged, rotate and hold. Releases referee posture tension."}
+  ]},
+  {id:'h8',name:"Shoulders & Core",tag:"Hotel · Day 8",c:"purple",isHotel:true,note:"Last session before travel. Keep it easy.",
+   wu:["Arm circles — 30s","Band pull-aparts — 2×15"],
+   ex:[
+    {name:"Shoulder press",s:3,r:"10",rest:75,tip:"Moderate weight, clean reps."},
+    {name:"Lateral raises",s:3,r:"12",rest:60,tip:"Controlled throughout."},
+    {name:"Dead bugs",s:3,r:"10 each side",rest:45,tip:"Good core work that doesn't fatigue you for travel."},
+    {name:"Plank",s:3,r:"45s",rest:45,tip:"Hold tight, don't rush it."}
+  ]},
+];
+
+// Storage
+function getSt(){try{return JSON.parse(localStorage.getItem('wk2026')||'{}')}catch{return{}}}
+function saveSt(d){try{localStorage.setItem('wk2026',JSON.stringify(d))}catch{}}
+function isDone(id,ei,si){return!!getSt()[`${id}-${ei}-${si}`]}
+function toggleDone(id,ei,si){const d=getSt();const k=`${id}-${ei}-${si}`;d[k]=!d[k];saveSt(d)}
+function resetWorkout(id,exArr){const d=getSt();exArr.forEach((e,ei)=>{for(let si=0;si<e.s;si++)delete d[`${id}-${ei}-${si}`]});saveSt(d)}
+
+// State
+let mode='home'; // 'home' or 'hotel'
+let ad=0,ts=0,tm=0,ti=null;
+const allDays=()=>mode==='hotel'?HOTEL_DAYS:DAYS;
+
+function prog(day){
+  if(!day.ex||!day.ex.length)return 0;
+  const tot=day.ex.reduce((s,e)=>s+e.s,0);
+  const dn=day.ex.reduce((s,e,ei)=>s+Array.from({length:e.s},(_,si)=>isDone(day.id,ei,si)?1:0).reduce((a,b)=>a+b,0),0);
+  return tot?Math.round(dn/tot*100):0;
+}
+function fmt(s){return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+
+function startTimer(sec){
+  clearInterval(ti);ts=sec;tm=sec;tick();
+  ti=setInterval(()=>{ts=Math.max(0,ts-1);tick();if(ts===0)clearInterval(ti)},1000);
+}
+function tick(){
+  const el=document.getElementById('ta');if(!el)return;
+  if(ts===0&&tm===0){el.innerHTML='';return}
+  if(ts<=0){
+    el.innerHTML=`<div class="timer-wrap"><div class="timer" style="border-color:rgba(52,211,153,0.3)"><div><div class="timer-lbl" style="color:#34D399">Rest complete</div><div class="timer-num" style="color:#34D399">Go ✓</div></div></div></div>`;return;
+  }
+  const col=CLR[allDays()[ad].c];
+  const pct=Math.round(ts/tm*100);
+  el.innerHTML=`<div class="timer-wrap"><div class="timer"><div><div class="timer-lbl">Rest</div><div class="timer-num" style="color:${col.a}">${fmt(ts)}</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px"><button class="timer-skip" onclick="skipT()">Skip</button><div style="width:72px;height:3px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden"><div style="height:100%;width:${pct}%;background:${col.a};border-radius:2px;transition:width .9s linear"></div></div></div></div></div>`;
+}
+function skipT(){clearInterval(ti);ts=0;tm=0;tick()}
+
+function toggle(ei,si,rest){
+  const day=allDays()[ad];
+  toggleDone(day.id,ei,si);
+  const nowDone=isDone(day.id,ei,si);
+  if(nowDone)startTimer(rest);
+  const ex=day.ex[ei];
+  const col=CLR[day.c];
+  const btn=document.getElementById(`b${ei}-${si}`);
+  if(btn){
+    if(nowDone){btn.classList.add('done');btn.style.cssText=`background:${col.bg};color:${col.a};border-color:transparent`;btn.innerHTML='✓'}
+    else{btn.classList.remove('done');btn.style.cssText='';btn.innerHTML=si+1}
+  }
+  const dn=Array.from({length:ex.s},(_,si2)=>isDone(day.id,ei,si2));
+  const allD=dn.every(Boolean);const cnt=dn.filter(Boolean).length;
+  const card=document.getElementById(`ec${ei}`);
+  const nm=document.getElementById(`en${ei}`);
+  const ct=document.getElementById(`ect${ei}`);
+  if(card){card.style.borderLeftColor=allD?col.a:'transparent';card.classList.toggle('done-all',allD)}
+  if(nm)nm.classList.toggle('crossed',allD);
+  if(ct)ct.textContent=`${cnt}/${ex.s}`;
+  updProg();updComp();
+}
+
+function updProg(){
+  const p=prog(allDays()[ad]);
+  const pf=document.getElementById('pf');const pl=document.getElementById('pl');
+  if(pf)pf.style.width=`${p}%`;if(pl)pl.textContent=`${p}% complete`;
+}
+function updComp(){
+  const el=document.getElementById('comp');if(!el)return;
+  const p=prog(allDays()[ad]);const day=allDays()[ad];const col=CLR[day.c];
+  if(p===100){
+    el.style.display='block';
+    el.innerHTML=`<div class="done-msg" style="background:${col.bg};border:0.5px solid ${col.a}55"><div class="done-emoji">💪</div><div class="done-title" style="color:${col.tx}">Session complete!</div><div class="done-sub" style="color:${col.tx}">Hit your protein today and get good sleep tonight.</div></div>`;
+  }else{el.style.display='none'}
+}
+
+function handleReset(){
+  const day=allDays()[ad];if(!day.ex)return;
+  if(confirm('Reset this workout?')){resetWorkout(day.id,day.ex);clearInterval(ti);ts=0;tm=0;renderPane()}
+}
+
+function switchMode(m){mode=m;ad=0;clearInterval(ti);ts=0;tm=0;renderTabs();renderPane()}
+function switchDay(i){ad=i;clearInterval(ti);ts=0;tm=0;renderTabs();renderPane()}
+
+function renderTabs(){
+  const days=allDays();
+  document.getElementById('tabs').innerHTML=days.map((d,i)=>{
+    const col=CLR[d.c];const on=i===ad;
+    return`<button class="tab${on?' on':''}" onclick="switchDay(${i})" style="${on?`color:${col.tx};border-color:${col.a}55;background:${col.bg}`:''}">${d.tag||'Day '+d.id}</button>`;
+  }).join('');
+}
+
+function renderPane(){
+  const day=allDays()[ad];const col=CLR[day.c];
+  const pane=document.getElementById('content');
+  const badge=`<div class="day-tag" style="background:${col.bg};color:${col.tx}">${day.tag}</div>`;
+
+  if(day.isRest){
+    pane.innerHTML=`${badge}<div class="day-name">${day.name}</div>
+    <div class="rest-card">
+      <div class="rest-emoji">${day.id===7?'😴':'🛌'}</div>
+      <div class="rest-title">Recovery Day</div>
+      <div class="rest-sub">Muscle is built during rest, not during training.</div>
+      ${day.tips.map((t,i)=>`<div class="rest-tip"${i===0?' style="border-top:none"':''}><span class="rest-arr" style="color:${col.a}">→</span><span>${t}</span></div>`).join('')}
+    </div>`;
+    return;
+  }
+
+  const p=prog(day);
+  const noteHtml=day.note?`<div class="note-banner"><span style="color:${col.a};flex-shrink:0">ℹ</span><span>${day.note}</span></div>`:'';
+
+  pane.innerHTML=`${badge}
+<div class="day-name">${day.name}</div>
+<div class="prog-bg"><div id="pf" class="prog-fill" style="width:${p}%;background:${col.a}"></div></div>
+<div id="pl" class="prog-label">${p}% complete</div>
+<div style="height:20px"></div>
+<div id="ta"></div>
+${noteHtml}
+<div class="wu">
+  <div class="sec-lbl">Warm-up</div>
+  ${day.wu.map(w=>`<div class="wu-item" style="border-left:2px solid ${col.a}44;border-radius:0">${w}</div>`).join('')}
+</div>
+${day.ex.map((ex,ei)=>{
+  const dn=Array.from({length:ex.s},(_,si)=>isDone(day.id,ei,si));
+  const allD=dn.every(Boolean);const cnt=dn.filter(Boolean).length;
+  return`<div id="ec${ei}" class="ex${allD?' done-all':''}" style="border-left-color:${allD?col.a:'transparent'}">
+<div class="ex-row">
+  <div style="flex:1">
+    <div id="en${ei}" class="ex-name${allD?' crossed':''}">${ex.name}</div>
+    <div class="ex-meta">${ex.s} sets × ${ex.r} &nbsp;·&nbsp; ${ex.rest}s rest</div>
+  </div>
+  <div id="ect${ei}" class="ex-badge" style="background:${col.bg};color:${col.tx}">${cnt}/${ex.s}</div>
+</div>
+<div class="sets">${Array.from({length:ex.s},(_,si)=>{
+  const d=isDone(day.id,ei,si);
+  return`<button id="b${ei}-${si}" class="sb${d?' done':''}" onclick="toggle(${ei},${si},${ex.rest})" style="${d?`background:${col.bg};color:${col.a};border-color:transparent`:''}">${d?'✓':si+1}</button>`;
+}).join('')}</div>
+<div class="ex-tip">${ex.tip}</div>
+</div>`;
+}).join('')}
+<div id="comp" style="display:${p===100?'block':'none'}"></div>
+<button class="reset-btn" onclick="handleReset()">↺ Reset this workout</button>`;
+
+  if(p===100)updComp();
+}
+
+// Set today's date in header
+const now=new Date();
+document.getElementById('today-date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+
+// Default to today's day of week (Mon=Day1 ... Sun=Day7)
+const dow=new Date().getDay();
+const defaultDay=[6,0,1,2,3,4,5][dow]; // Sun=Day7(idx6), Mon=Day1(idx0), etc.
+ad=Math.min(defaultDay,DAYS.length-1);
+
+// Check for hotel mode in URL
+if(location.search.includes('hotel'))mode='hotel';
+
+renderTabs();renderPane();
+</script>
+</body>
+</html>
